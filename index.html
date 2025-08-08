@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Avançado de Bioética e Biodireito</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            color: #166534 !important; /* green-800 */
+            border-color: #22c55e !important; /* green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            color: #991b1b !important; /* red-800 */
+            border-color: #ef4444 !important; /* red-500 */
+        }
+        .rationale-feedback {
+            display: none;
+            padding: 12px 16px;
+            margin-top: -2px; /* Overlap with button's bottom border */
+            border-width: 0 2px 2px 2px;
+            border-style: solid;
+            border-radius: 0 0 0.5rem 0.5rem;
+            font-size: 0.9rem;
+            line-height: 1.4rem;
+        }
+        .rationale-feedback.show {
+            display: block;
+        }
+        .rationale-feedback.correct-rationale {
+            background-color: #f0fdf4; /* green-50 */
+            color: #14532d; /* green-900 */
+            border-color: #22c55e; /* green-500 */
+        }
+        .rationale-feedback.incorrect-rationale {
+            background-color: #fef2f2; /* red-50 */
+            color: #7f1d1d; /* red-900 */
+            border-color: #ef4444; /* red-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-4xl bg-white rounded-2xl shadow-xl p-6 md:p-10">
+        <!-- Header -->
+        <div class="mb-6 border-b pb-4">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 text-center">Quiz Avançado de Bioética e Biodireito</h1>
+            <p class="text-center text-gray-500 mt-1">Teste seus conhecimentos com justificativas detalhadas.</p>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quiz-content">
+            <!-- Progress and Score -->
+            <div class="flex justify-between items-center mb-4">
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mr-4">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-semibold text-gray-600">Questão <span id="question-counter">1</span> de <span id="total-questions">14</span></p>
+                    <p class="text-lg font-bold text-blue-700">Pontos: <span id="score">0</span></p>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg mb-6">
+                <h2 id="question-text" class="text-lg md:text-xl font-semibold text-gray-900">Carregando questão...</h2>
+            </div>
+            
+            <!-- Hint -->
+            <div class="mb-6">
+                <button id="hint-button" class="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>
+                    Mostrar Dica
+                </button>
+                <p id="hint-text" class="hidden mt-2 text-sm text-gray-600 bg-yellow-100 border border-yellow-300 rounded-lg p-3"></p>
+            </div>
+
+            <!-- Options -->
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+
+            <!-- Next Button -->
+            <div class="flex justify-end mt-8">
+                <button id="next-button" class="hidden bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">Próxima Questão</button>
+            </div>
+        </div>
+
+        <!-- Final Score Screen -->
+        <div id="final-score-container" class="hidden text-center py-10">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Quiz Finalizado!</h2>
+            <p class="text-xl text-gray-600 mb-6">Sua pontuação final foi:</p>
+            <p id="final-score" class="text-6xl font-bold text-blue-600 mb-8"></p>
+            <p id="final-message" class="text-lg text-gray-700 mb-8"></p>
+            <button id="restart-button" class="bg-gray-800 text-white font-bold py-3 px-8 rounded-lg hover:bg-gray-900 transition-colors">Refazer o Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // PART 1
+            {
+                question: "Um paciente de 78 anos, lúcido e orientado, com diagnóstico de câncer de pâncreas em estágio terminal e com metástases hepáticas e pulmonares, recusa-se a iniciar um novo protocolo de quimioterapia paliativa proposto pela equipe médica. A família, em desespero, insiste que o tratamento seja realizado, argumentando que 'qualquer chance de mais um dia de vida deve ser tentada'. O médico assistente, amparado pelo princípio da beneficência, considera a possibilidade de administrar a medicação mesmo contra a vontade do paciente, acreditando que a quimioterapia pode oferecer um pequeno aumento na sobrevida. Qual a conduta bioeticamente mais adequada nesta situação?",
+                hint: "Considere qual princípio ético se sobrepõe em situações de conflito entre a vontade do paciente e a visão do médico sobre o melhor tratamento.",
+                options: [
+                    { text: "Administrar a quimioterapia, pois o princípio da beneficência, que busca o bem do paciente, autoriza o médico a tomar decisões em nome dele, especialmente quando a família apoia o tratamento.", rationale: "Incorreto. Esta conduta configura paternalismo médico e viola diretamente a capacidade do paciente de decidir sobre seu próprio corpo e tratamento, um pilar da bioética moderna." },
+                    { text: "Convocar o Comitê de Bioética do hospital para que este delibere e imponha a decisão final sobre o caso, isentando o médico e a família da responsabilidade.", rationale: "Incorreto. O Comitê de Bioética tem função consultiva e educativa, não podendo impor decisões ou assumir a responsabilidade do consulente, conforme a Recomendação CFM n. 8/12." },
+                    { text: "Acionar o setor jurídico para obter uma autorização judicial que permita o tratamento compulsório, uma vez que há um risco de vida iminente e a família concorda com a intervenção.", rationale: "Incorreto. A judicialização deve ser evitada e, neste caso, a recusa do paciente é um exercício legítimo de sua autonomia, não caracterizando uma situação que demande intervenção legal contra sua vontade expressa." },
+                    { text: "Respeitar a recusa do paciente (RT), documentando-a detalhadamente no prontuário, e reorientar o plano terapêutico para cuidados paliativos exclusivos, focando em conforto e qualidade de vida, em conformidade com o princípio da autonomia.", rationale: "Correto. A autonomia do paciente, quando ele está apto a decidir, prevalece. A recusa a um tratamento é um direito, e a equipe deve focar em medidas que alinhem o cuidado ao desejo do paciente, como a ortotanásia e os cuidados paliativos." }
+                ],
+                correct: 3
+            },
+            {
+                question: "Um casal infértil recorre à fertilização assistida. Após o procedimento, são gerados 8 embriões viáveis. Dois são implantados, resultando em uma gestação bem-sucedida. Os seis embriões excedentes são criopreservados. Após cinco anos, o casal se divorcia e não deseja ter mais filhos, mas discorda sobre o destino dos embriões. A ex-esposa deseja doá-los para outro casal, enquanto o ex-marido quer descartá-los. Considerando o vácuo legislativo e os dilemas bioéticos emergentes, qual análise reflete a complexidade do caso?",
+                hint: "Pense nos dilemas bioéticos que surgem no começo da vida e como os princípios podem ser aplicados a entidades com status moral controverso, como os embriões.",
+                options: [
+                    { text: "Os embriões devem ser obrigatoriamente doados, pois o princípio do imperativo bioético de Fritz Jahr estende o respeito a todo ser vivo, conferindo-lhes direito à vida.", rationale: "Incorreto. Embora o imperativo bioético seja amplo, sua aplicação a embriões ex-utero é um dos pontos mais controversos, não havendo consenso de que eles possuam o mesmo status de um ser vivo autônomo." },
+                    { text: "O desejo do ex-marido de descartar os embriões deve prevalecer, pois a fertilização assistida é uma tecnologia que serve aos anseios dos pais, e o projeto parental não existe mais.", rationale: "Incorreto. Esta visão foca excessivamente na autonomia de um dos progenitores em detrimento do outro e da complexidade moral do status do embrião, simplificando um dilema persistente." },
+                    { text: "O caso representa um dilema bioético emergente, onde a ausência de legislação específica sobre o descarte ou doação de embriões sem consentimento de um dos progenitores exige uma deliberação baseada em princípios como a autonomia e a responsabilidade, sem uma solução jurídica ou ética pré-definida.", rationale: "Correto. Esta opção reconhece a natureza do problema como um dilema emergente derivado da biotecnologia, para o qual o Biodireito ainda não oferece resposta clara, exigindo uma deliberação bioética complexa." },
+                    { text: "A decisão deve seguir as regras da cremação, por analogia, conforme previsto para a criogenia no Brasil, transferindo a responsabilidade para uma instituição no exterior.", rationale: "Incorreto. A analogia com a criogenia de corpos pós-morte é inadequada, pois trata de situações e entidades com status legal e moral completamente distintos." }
+                ],
+                correct: 2
+            },
+            {
+                question: "Uma paciente de 22 anos, vítima de violência sexual, busca atendimento em um hospital público para realizar um aborto legal. Durante o acolhimento, o médico plantonista se declara 'objetor de consciência' e se recusa a realizar o procedimento. Ele, no entanto, não oferece nenhuma orientação adicional e dispensa a paciente. Qual a avaliação da conduta do profissional à luz das normas éticas e legais brasileiras?",
+                hint: "A objeção de consciência é um direito do médico, mas possui limites. Qual é a principal obrigação do profissional e da instituição nesses casos?",
+                options: [
+                    { text: "A conduta do médico foi eticamente correta, pois a objeção de consciência é um direito absoluto, e ele não pode ser forçado a agir contra seus princípios.", rationale: "Incorreto. A objeção de consciência não é um direito absoluto. Ela é permitida, mas não pode resultar em prejuízo à saúde do paciente ou abandono. O médico tem o dever de referenciar o paciente." },
+                    { text: "A conduta foi inadequada. Embora o médico possa se recusar a realizar o aborto, ele tinha o dever de encaminhar a paciente a outro profissional ou equipe dentro do mesmo serviço de saúde que pudesse garantir a realização do procedimento previsto em lei.", rationale: "Correto. A recusa individual não pode obstruir o acesso a um direito garantido por lei. A obrigação ética e legal do médico é garantir a continuidade do cuidado, referenciando o paciente." },
+                    { text: "A paciente deveria ter buscado um hospital privado, pois o SUS não é obrigado a garantir a realização de procedimentos que geram dilemas morais entre seus profissionais.", rationale: "Incorreto. O Sistema Único de Saúde (SUS) tem o dever de oferecer todos os procedimentos previstos em lei, incluindo o aborto legal, independentemente das crenças individuais de seus profissionais." },
+                    { text: "A única falha do médico foi não ter documentado sua objeção em um termo de consentimento informado assinado pela paciente, conforme exigido pelo Relatório Belmont.", rationale: "Incorreto. O Relatório Belmont trata de ética em pesquisa, e o termo de consentimento é para o participante. A falha principal foi o abandono da paciente por não referenciá-la." }
+                ],
+                correct: 1
+            },
+            {
+                question: "Um médico residente, ao preencher uma Declaração de Óbito (DO), sente-se pressionado pelo cirurgião chefe a omitir a infecção hospitalar como causa associada e registrar apenas a 'falência de múltiplos órgãos'. O chefe argumenta que a menção da infecção poderia 'manchar a reputação do hospital'. Qual seria a atitude correta do residente?",
+                hint: "A Declaração de Óbito é apenas um documento administrativo ou possui implicações mais amplas?",
+                options: [
+                    { text: "Acatar a orientação do superior, pois a hierarquia médica deve ser respeitada e a responsabilidade final é da direção.", rationale: "Incorreto. A responsabilidade pelo preenchimento da DO é do médico que a assina. Falsificar informações em um documento público é uma infração ética e legal grave, independentemente da hierarquia." },
+                    { text: "Preencher a DO conforme a orientação, mas fazer uma denúncia anônima ao Conselho Regional de Medicina.", rationale: "Incorreto. Embora a denúncia seja uma opção, a responsabilidade primária e inadiável é preencher o documento com a verdade. A omissão no ato do preenchimento já configura a infração." },
+                    { text: "Recusar-se a preencher a DO de forma incorreta, explicando que o documento tem fé pública e é vital para as estatísticas de saúde, e que a omissão viola os princípios da não-maleficência (para a sociedade) e da justiça.", rationale: "Correto. A DO é um documento crucial para a saúde pública. Preenchê-la corretamente é um dever ético que se sobrepõe a interesses institucionais, alinhando-se aos princípios da justiça e da responsabilidade profissional." },
+                    { text: "Sugerir que o caso seja levado ao Comitê de Bioética para que ele emita um parecer sobre como a DO deve ser preenchida.", rationale: "Incorreto. Esta não é uma função do Comitê de Bioética. A forma de preencher uma DO é uma questão técnica e legal, não um dilema moral aberto à deliberação." }
+                ],
+                correct: 2
+            },
+            {
+                question: "Durante uma consulta, um paciente executivo revela ao seu psiquiatra que tem planos de cometer uma fraude financeira que pode levar a empresa à falência, prejudicando milhares de investidores. O psiquiatra se vê em um dilema entre o dever de sigilo e o dano potencial a terceiros. Qual a análise bioética mais apropriada?",
+                hint: "O sigilo profissional é absoluto? Compare o princípio da confidencialidade com outros princípios, como a não-maleficência e a justiça.",
+                options: [
+                    { text: "O sigilo deve ser mantido a qualquer custo, pois é a base da relação médico-paciente e sua quebra minaria a confiança na profissão.", rationale: "Incorreto. O sigilo não é absoluto e pode ser quebrado em situações específicas, como dever legal ou justa causa, para evitar um mal maior. A análise não pode se restringir apenas à manutenção da confiança." },
+                    { text: "O médico deve romper o sigilo e informar imediatamente as autoridades, pois o princípio da justiça se sobrepõe ao sigilo neste caso.", rationale: "Incorreto. Embora a quebra do sigilo seja uma possibilidade, a decisão deve ser ponderada. A comunicação direta e imediata pode ser precipitada. A análise da iminência e gravidade do dano é crucial." },
+                    { text: "A situação representa um conflito clássico entre autonomia (confidencialidade) e não-maleficência/justiça (prevenção de dano a terceiros). A decisão de quebrar o sigilo é defensável, mas exige uma ponderação cuidadosa.", rationale: "Correto. Esta opção descreve com precisão o cerne do dilema ético, reconhecendo o conflito entre princípios e a necessidade de uma deliberação cuidadosa, sem oferecer uma solução simplista." },
+                    { text: "O médico não tem nenhum dever ético relacionado ao dano financeiro, pois os princípios da bioética se aplicam exclusivamente a danos físicos ou à saúde.", rationale: "Incorreto. O princípio da não-maleficência ('não causar dano') e o da justiça podem ser interpretados de forma mais ampla, especialmente quando o dano afeta o bem-estar e a vida de muitas pessoas (vulnerabilidade)." }
+                ],
+                correct: 2
+            },
+            {
+                question: "Um paciente de 60 anos, testemunha de Jeová, inconsciente, necessita de transfusão de sangue de urgência. Ele porta um cartão de Diretiva Antecipada de Vontade (DAV) que recusa transfusões. A esposa, que não compartilha da mesma fé, autoriza o procedimento. Qual conduta médica é respaldada?",
+                hint: "A Diretiva Antecipada de Vontade, quando feita por paciente capaz, tem peso legal. Como ela se posiciona em relação à opinião de familiares?",
+                options: [
+                    { text: "Realizar a transfusão, pois o risco de morte iminente e a autorização da esposa se sobrepõem à DAV.", rationale: "Incorreto. Esta conduta ignora a validade da DAV. A vontade previamente expressa pelo paciente deve prevalecer sobre a opinião de familiares e sobre a interpretação paternalista da beneficência." },
+                    { text: "Respeitar a Diretiva Antecipada de Vontade do paciente, não realizando a transfusão e utilizando todos os outros recursos terapêuticos disponíveis.", rationale: "Correto. A DAV é a manifestação da autonomia do paciente e deve ser respeitada, mesmo que a decisão pareça prejudicial sob a ótica médica. O foco se volta para as alternativas terapêuticas." },
+                    { text: "Aguardar que o paciente recupere a consciência para que ele possa confirmar sua decisão, mesmo com o risco aumentado.", rationale: "Incorreto. A DAV existe exatamente para orientar a conduta médica quando o paciente não pode mais se expressar. Atrasar o tratamento anula o propósito do documento." },
+                    { text: "Solicitar uma autorização judicial em caráter de urgência para realizar a transfusão.", rationale: "Incorreto. A judicialização é desnecessária, pois já existe uma regulamentação do CFM que valida a DAV como expressão máxima da autonomia do paciente." }
+                ],
+                correct: 1
+            },
+            {
+                question: "O Estudo de Tuskegee foi um dos principais motivadores para a criação de um documento fundamental na história da bioética, que estabeleceu três princípios básicos para a proteção de seres humanos em pesquisa: respeito às pessoas, beneficência e justiça. Qual documento é esse?",
+                hint: "Este relatório foi criado nos EUA como uma resposta direta aos escândalos em pesquisas, como o de Tuskegee.",
+                options: [
+                    { text: "Código de Nuremberg", rationale: "Incorreto. O Código de Nuremberg foi o primeiro grande marco, estabelecido após a Segunda Guerra Mundial, mas o documento que sistematizou os princípios de respeito, beneficência e justiça foi posterior." },
+                    { text: "Declaração de Helsinque", rationale: "Incorreto. A Declaração de Helsinque adaptou os princípios éticos para a prática médica, mas a formalização dos três princípios mencionados é a marca de outro relatório." },
+                    { text: "Relatório Belmont", rationale: "Correto. O Relatório Belmont foi criado em 1979 nos EUA, justamente em resposta ao escândalo de Tuskegee, e estabeleceu os três princípios éticos fundamentais que norteiam a pesquisa com seres humanos." },
+                    { text: "Declaração Universal sobre Bioética e Direitos Humanos", rationale: "Incorreto. Esta declaração é mais recente e mais ampla, mas a formalização específica dos três princípios citados como resposta a Tuskegee é característica do Relatório Belmont." }
+                ],
+                correct: 2
+            },
+            {
+                question: "Um hospital implementa um sistema de IA para triar pacientes na lista de espera por um transplante de rim. O algoritmo considera 'fatores de adesão ao tratamento', como estabilidade de emprego, o que rebaixa na lista pacientes em situação de vulnerabilidade social. Qual princípio da bioética principialista está sendo mais flagrantemente violado?",
+                hint: "Pense em como os recursos de saúde, que são escassos, devem ser alocados na sociedade.",
+                options: [
+                    { text: "Autonomia, pois os pacientes não consentiram em ser avaliados por uma inteligência artificial.", rationale: "Incorreto. Embora a questão do consentimento seja relevante, a violação principal aqui não é a falta de escolha sobre o método, mas sim o resultado discriminatório do método." },
+                    { text: "Não-maleficência, pois o algoritmo pode causar dano ao negar um transplante a quem precisa.", rationale: "Incorreto. A negação do transplante é um dano, mas a raiz do problema ético é a forma como a decisão de quem recebe o dano e quem recebe o benefício está sendo tomada." },
+                    { text: "Beneficência, pois o objetivo de maximizar os benefícios do transplante não está sendo alcançado.", rationale: "Incorreto. O algoritmo pode ser defendido sob uma ótica utilitarista de beneficência (maximizar o 'sucesso' do transplante). No entanto, essa abordagem entra em conflito direto com outro princípio." },
+                    { text: "Justiça, pois os critérios materiais de distribuição do recurso são discriminatórios e penalizam um grupo vulnerável, violando a imparcialidade.", rationale: "Correto. O princípio da justiça distributiva exige que os critérios de alocação de recursos sejam equitativos e não perpetuem desvantagens sociais. O algoritmo cria uma desigualdade injusta." }
+                ],
+                correct: 3
+            },
+            // PART 2
+            {
+                question: "Paciente de 89 anos, demência avançada, sem DAV, é internado com pneumonia aspirativa recorrente e submetido a medidas invasivas. Após 30 dias na UTI, o quadro é irreversível. A família solicita a suspensão das 'medidas que apenas prolongam o processo de morrer'. Qual conceito descreve a conduta inicial da equipe e a solicitação da família, respectivamente?",
+                hint: "Pense na diferença entre prolongar a vida e prolongar o processo de morte.",
+                options: [
+                    { text: "Eutanásia e Morte Assistida.", rationale: "Incorreto. Eutanásia é o ato de provocar intencionalmente a morte, e morte assistida é quando o médico fornece os meios para o paciente cometer o ato. Nenhuma das duas se aplica aqui." },
+                    { text: "Distanásia e Ortotanásia.", rationale: "Correto. A distanásia é a intervenção que prolonga o processo de morte sem real benefício (conduta inicial). A ortotanásia é a permissão para a morte natural, com foco em cuidados paliativos (solicitação da família)." },
+                    { text: "Não-maleficência e Beneficência.", rationale: "Incorreto. Embora os princípios estejam envolvidos, estes são os fundamentos éticos, não os nomes das ações em si. A pergunta pede os conceitos que descrevem as condutas." },
+                    { text: "Imperativo Bioético e Autonomia.", rationale: "Incorreto. O imperativo de Fritz Jahr é um princípio filosófico amplo, e a autonomia não pode ser exercida pelo paciente neste estado. Os conceitos que definem as práticas são distanásia e ortotanásia." }
+                ],
+                correct: 1
+            },
+            {
+                question: "A direção de um hospital determina que o Comitê de Bioética passe a: 1) Analisar prontuários de óbitos, emitindo juízo de valor sobre a prática profissional. 2) Aplicar sanções. 3) Assumir a responsabilidade legal pelo médico. De acordo com a Recomendação CFM n. 8/12, qual a análise correta?",
+                hint: "Revise as funções que são expressamente vedadas aos Comitês de Bioética pela norma do CFM.",
+                options: [
+                    { text: "As atribuições são adequadas, pois o Comitê deve exercer controle sobre as práticas profissionais.", rationale: "Incorreto. A recomendação do CFM veda explicitamente que o Comitê exerça controle sobre práticas profissionais, emita juízos de valor ou assuma a responsabilidade do consulente." },
+                    { text: "Apenas a atribuição de aplicar sanções é inadequada; as outras duas são funções consultivas legítimas.", rationale: "Incorreto. Todas as três funções listadas são expressamente proibidas aos Comitês de Bioética, que não devem atuar como órgão julgador, pericial ou de responsabilização." },
+                    { text: "Todas as atribuições propostas são inadequadas e violam as funções do Comitê de Bioética, que deve ter caráter exclusivamente consultivo e educativo.", rationale: "Correto. As funções do Comitê de Bioética são de natureza educativa e consultiva. A recomendação do CFM é clara ao listar o que NÃO são funções do comitê, e as atribuições propostas se encaixam nas vedações." },
+                    { text: "As funções são legítimas, desde que a decisão final do Comitê seja homologada pelo Diretor Clínico.", rationale: "Incorreto. A natureza das atribuições é o problema, não quem as homologa. O Comitê não pode assumir essas funções de controle e julgamento." }
+                ],
+                correct: 2
+            },
+            {
+                question: "Uma família, após a morte de um ente querido, decide que deseja submetê-lo à criogenia. Eles contatam uma empresa nacional. De acordo com a legislação e a prática brasileira, qual será o principal obstáculo?",
+                hint: "O texto menciona que a criogenia não é proibida, mas existe uma barreira prática fundamental no Brasil.",
+                options: [
+                    { text: "A proibição expressa da criogenia no Código Penal brasileiro.", rationale: "Incorreto. O texto afirma explicitamente que 'Não existe proibição expressa no código penal brasileiro quanto a criogenia'." },
+                    { text: "A necessidade de seguir as mesmas regras da doação de corpos para estudo, o que inviabiliza o procedimento.", rationale: "Incorreto. O texto associa as regras da criogenia às da cremação, e a principal barreira é outra." },
+                    { text: "A falta de realização do procedimento no Brasil, exigindo que o corpo seja transferido para o exterior, como os EUA.", rationale: "Correto. O texto deixa claro que, apesar de não haver proibição legal, o procedimento 'não é realizada no Brasil' e que 'O corpo precisa ser transferido para o exterior'." },
+                    { text: "A recusa obrigatória da Declaração de Óbito pelo médico, pois a criogenia impede a determinação da causa mortis.", rationale: "Incorreto. A Declaração de Óbito é emitida normalmente, pois a morte legal já ocorreu. A criogenia é um procedimento post-mortem." }
+                ],
+                correct: 2
+            },
+            {
+                question: "Um pesquisador planeja um ensaio clínico para uma nova vacina contra a dengue em uma comunidade carente, usando um grupo placebo, mesmo já existindo uma vacina segura e eficaz no mercado. Qual marco histórico da ética em pesquisa é diretamente afrontado?",
+                hint: "Qual declaração internacional estabeleceu que o novo tratamento deve ser testado contra o melhor tratamento comprovado, e não contra um placebo?",
+                options: [
+                    { text: "O Relatório Belmont, pois viola o princípio da justiça ao usar uma população vulnerável.", rationale: "Incorreto. Embora a questão da justiça seja relevante, a violação mais específica é o uso de placebo quando um tratamento eficaz já existe, um ponto central de outra declaração." },
+                    { text: "O Código de Nuremberg, pois o consentimento voluntário pode não ser totalmente esclarecido.", rationale: "Incorreto. O Código de Nuremberg foca no consentimento, mas a regra específica sobre o uso de placebo versus o melhor tratamento corrente foi detalhada posteriormente." },
+                    { text: "A Declaração de Helsinque, que determina que a nova intervenção deve ser testada contra a melhor intervenção comprovada, não contra placebo.", rationale: "Correto. A Declaração de Helsinque estabeleceu o padrão de comparação com o melhor tratamento existente, tornando o uso de placebo neste cenário antiético." },
+                    { text: "O Imperativo Bioético de Fritz Jahr, pois a pesquisa não respeita os seres vivos como um fim em si mesmos.", rationale: "Incorreto. Esta é uma crítica filosófica válida, mas a Declaração de Helsinque oferece a diretriz técnica e ética específica que proíbe o desenho de pesquisa proposto." }
+                ],
+                correct: 2
+            },
+            {
+                question: "Em um hospital em São Paulo, uma paciente solicita cópia completa de seu prontuário. A administração nega, alegando que o documento é de propriedade da instituição. A conduta do hospital contraria qual legislação específica?",
+                hint: "O texto menciona, em uma observação, uma lei estadual de São Paulo que é fundamental para os direitos dos pacientes.",
+                options: [
+                    { text: "A Declaração Universal sobre Bioética e Direitos Humanos.", rationale: "Incorreto. A Declaração é um documento internacional de princípios, não uma lei com poder coercitivo direto no estado de São Paulo para essa questão." },
+                    { text: "O Código de Ética Médica.", rationale: "Incorreto. O Código de Ética Médica de fato trata do assunto, mas a pergunta se refere a uma legislação específica mencionada no texto que reforça esses direitos no âmbito de um estado." },
+                    { text: "A Recomendação CFM n. 8/12.", rationale: "Incorreto. Esta recomendação do CFM versa sobre a criação e funcionamento dos Comitês de Bioética, não sobre o direito do paciente ao prontuário." },
+                    { text: "A Lei Mário Covas (Lei nº 10.241/99).", rationale: "Correto. O texto cita especificamente a Lei Mário Covas como uma 'legislação fundamental que reforça os direitos dos pacientes em São Paulo, promovendo claridade, autonomia, dignidade e igualdade'." }
+                ],
+                correct: 3
+            },
+            {
+                question: "Analisando a evolução histórica da bioética, qual foi o evento ou documento que marcou a 'grande virada', transformando o indivíduo de mero objeto de pesquisa em um sujeito de direitos, ao estabelecer o 'consentimento voluntário' como absolutamente essencial?",
+                hint: "Pense no primeiro grande código de ética em pesquisa que surgiu como resposta direta às atrocidades cometidas durante uma guerra mundial.",
+                options: [
+                    { text: "A publicação do livro 'Principles of Biomedical Ethics' por Beauchamp e Childress.", rationale: "Incorreto. O principialismo foi fundamental para a bioética clínica, mas a grande virada inicial na ética em pesquisa, focada no consentimento, ocorreu décadas antes." },
+                    { text: "A criação do Relatório Belmont em resposta ao Estudo Tuskegee.", rationale: "Incorreto. O Relatório Belmont foi um marco crucial, mas o evento que primeiro estabeleceu o consentimento voluntário como pilar foi anterior." },
+                    { text: "A cunhagem do termo 'Bio-Ethik' por Fritz Jahr em 1927.", rationale: "Incorreto. A proposta de Jahr foi visionária e conceitual, mas não teve o impacto normativo imediato para mudar a prática da pesquisa." },
+                    { text: "O Código de Nuremberg de 1947, estabelecido após o julgamento dos médicos nazistas.", rationale: "Correto. O texto afirma que 'a grande virada veio após a Segunda Guerra Mundial' e que o Código de Nuremberg 'transformou o indivíduo de mero objeto em sujeito de direitos', destacando o consentimento voluntário." }
+                ],
+                correct: 3
+            }
+        ];
+
+        // DOM Elements
+        const quizContent = document.getElementById('quiz-content');
+        const finalScoreContainer = document.getElementById('final-score-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const hintButton = document.getElementById('hint-button');
+        const hintText = document.getElementById('hint-text');
+        const nextButton = document.getElementById('next-button');
+        const restartButton = document.getElementById('restart-button');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const totalQuestions = document.getElementById('total-questions');
+        const scoreDisplay = document.getElementById('score');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const finalMessageDisplay = document.getElementById('final-message');
+
+        // Quiz State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            quizContent.style.display = 'block';
+            finalScoreContainer.style.display = 'none';
+            nextButton.classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            hintText.classList.add('hidden');
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            questionText.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+            
+            currentQuestion.options.forEach((option, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'option-wrapper';
+
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option.text}`;
+                button.className = 'option-btn w-full bg-white border-2 border-gray-300 text-gray-700 font-medium text-left p-4 rounded-lg hover:bg-gray-100 hover:border-blue-500';
+                button.onclick = () => selectAnswer(index);
+                
+                wrapper.appendChild(button);
+                optionsContainer.appendChild(wrapper);
+            });
+
+            hintText.textContent = currentQuestion.hint;
+            updateProgress();
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+            answered = true;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            const wrappers = optionsContainer.children;
+
+            if (selectedIndex === currentQuestion.correct) {
+                score += 10;
+            }
+            
+            Array.from(wrappers).forEach((wrapper, index) => {
+                const button = wrapper.querySelector('button');
+                button.disabled = true;
+                button.classList.add('cursor-not-allowed');
+
+                const isCorrectOption = index === currentQuestion.correct;
+                const isSelectedOption = index === selectedIndex;
+
+                if (isCorrectOption) {
+                    button.classList.add('correct');
+                } else if (isSelectedOption) {
+                    button.classList.add('incorrect');
+                } else {
+                    button.classList.add('opacity-60');
+                }
+
+                const rationaleDiv = document.createElement('div');
+                rationaleDiv.textContent = currentQuestion.options[index].rationale;
+                rationaleDiv.classList.add('rationale-feedback', 'show');
+                
+                if (isCorrectOption) {
+                    rationaleDiv.classList.add('correct-rationale');
+                } else {
+                    rationaleDiv.classList.add('incorrect-rationale');
+                }
+                
+                wrapper.appendChild(rationaleDiv);
+            });
+            
+            updateProgress();
+            nextButton.classList.remove('hidden');
+        }
+
+        function updateProgress() {
+            scoreDisplay.textContent = score;
+            questionCounter.textContent = currentQuestionIndex + 1;
+            totalQuestions.textContent = quizData.length;
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        function showFinalScore() {
+            quizContent.style.display = 'none';
+            finalScoreContainer.style.display = 'block';
+
+            const totalPossibleScore = quizData.length * 10;
+            const percentage = (score / totalPossibleScore) * 100;
+            finalScoreDisplay.textContent = `${score} / ${totalPossibleScore}`;
+
+            let message = '';
+            if (percentage === 100) {
+                message = 'Excelente! Você demonstrou domínio completo sobre o tema. Parabéns!';
+            } else if (percentage >= 75) {
+                message = 'Ótimo desempenho! Você tem um conhecimento sólido em bioética e biodireito.';
+            } else if (percentage >= 50) {
+                message = 'Bom resultado! Continue estudando para aprofundar alguns conceitos.';
+            } else {
+                message = 'Não desanime. Este é um tema complexo. Use este quiz como um guia para seus estudos!';
+            }
+            finalMessageDisplay.textContent = message;
+        }
+
+        hintButton.addEventListener('click', () => {
+            hintText.classList.toggle('hidden');
+        });
+
+        nextButton.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+                nextButton.classList.add('hidden');
+            } else {
+                showFinalScore();
+            }
+        });
+
+        restartButton.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+
+    </script>
+</body>
+</html>
